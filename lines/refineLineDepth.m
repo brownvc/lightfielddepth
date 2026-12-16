@@ -6,6 +6,11 @@ function [L, C] = refineLineDepth(L, gxEPI, gyEPI, EPI)
 
   parfor k = 1:length(L)
 
+    % Each line draws from its own random substream, so the perturbations depend only
+    % on k: the result is the same for any worker count or scheduling.
+    rs = RandStream('mrg32k3a', 'Seed', 0);
+    rs.Substream = k;
+
     lk = L{k};
 
     epigx = gxEPI(:, :, k);
@@ -15,8 +20,8 @@ function [L, C] = refineLineDepth(L, gxEPI, gyEPI, EPI)
 
     for j = 1:const.refineIterCount
       ti = const.refineTempStart * (const.refineTempAnnealFactor .^ (j - 1));
-      dxt = rand(size(lk, 1), 1) * 2 * ti - ti;
-      dxb = rand(size(lk, 1), 1) * 2 * ti - ti;
+      dxt = rand(rs, size(lk, 1), 1) * 2 * ti - ti;
+      dxb = rand(rs, size(lk, 1), 1) * 2 * ti - ti;
 
       lines = [lk(:, 1) + dxt lk(:, 2) + dxb];
       %c = refineCost(lines, epigx, epigy);

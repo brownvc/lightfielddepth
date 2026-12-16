@@ -54,7 +54,10 @@ function [P, conf, pUnreliableIdx] = planeSweep(P, O, V, LFg, param)
   conf = cellfun(@(cf, i) mean(cf(i)), num2cell(conf, [1 2]), num2cell(idx, [1 2]) );
   conf = conf(:);
 
-  idx = sub2ind( size(doff), [1:npoints]', didx );
+  % Linear index into doff, written out instead of sub2ind: didx is NaN for unreliable
+  % points, and sub2ind rejects NaN subscripts in newer MATLAB releases (older ones
+  % passed them through as NaN, which the next line relies on).
+  idx = (didx - 1) * npoints + [1:npoints]';
   pUnreliableIdx = isnan(idx); % These NaNs occur for patches where all pixels' confidence is lower than the threshold
 
   P(~pUnreliableIdx, 3) = doff( idx(~pUnreliableIdx) );

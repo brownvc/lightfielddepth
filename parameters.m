@@ -13,7 +13,10 @@ classdef parameters
      % in an EPI based on slope. 
      % Set the following parameters to ensure the light field is loaded in the 
      % correct order.
-     uCamMovingRight = false; 
+     % HCI 4D benchmark folders (input_Cam000.png ... input_Cam080.png): both true.
+     % These are the settings behind the BMVC 2020 results. With uCamMovingRight = false
+     % the HCI scenes run without error but with roughly 100x the mean squared error.
+     uCamMovingRight = true; 
      vCamMovingRight = true;
 
      % The maximum absolute disparity between two adjacent light field views
