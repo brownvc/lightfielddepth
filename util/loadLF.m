@@ -25,7 +25,7 @@ function [LF, dmin, dmax] = loadLF( fin, uCameraMovingRight, vCameraMovingRight,
     % Read the light field from a directory of images.
     % Assumes the images in the directory are named in row-major order.
     % A file with the name config.txt  must be included in the image 
-    % directory which lists the size of the light field as v, u, y, x
+    % directory. Its first line is: y x v u dmin dmax
 
     config = fopen(fullfile(fin, 'config.txt'), 'r');
     assert( config > 0, ['Error: No config.txt found at ' fin]);
@@ -37,6 +37,10 @@ function [LF, dmin, dmax] = loadLF( fin, uCameraMovingRight, vCameraMovingRight,
 
     v = sz{3}; u = sz{4}; y = sz{1}; x = sz{2}; 
     files = dir(fullfile(fin, '*.png'));
+    if length(files) ~= u * v
+      % HCI benchmark folders also hold non-view PNGs; keep the input views only
+      files = dir(fullfile(fin, 'input_Cam*.png'));
+    end
     assert( length(files) == u * v, 'Error: Lightfield size mismatch');
 
     if strcmp(cspace, 'lab')

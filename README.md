@@ -45,13 +45,7 @@ $ git submodule init
 $ git submodule update
 ```
 
-You may have to install the FFTW3 library for ImageStack:
-
-```
-$ sudo apt-get install fftw3
-```
-
-Then compile the MEX interface to ImageStack:
+Then compile the MEX interface to ImageStack (the LAHBPCG solver does not need FFTW, so the build disables it):
 
 ```
 $ matlab -nodisplay -r "compile_mex; exit"
@@ -78,7 +72,7 @@ The light field is provided as a `.mat` file containing a 5D array. The dimensio
        v
 ```
 
-Alternatively, a path to a directory of images may be provided to `run.sh`. The directory should contain a file called `config.txt` with the dimensions of the light field on the first line in format `y, x, v, u`.
+Alternatively, a path to a directory of images may be provided to `run.sh`. The directory should contain a file called `config.txt` whose first line is `y x v u dmin dmax`: the light field dimensions, then the scene's disparity range. For an HCI 4D benchmark scene, `512 512 9 9` followed by `disp_min disp_max` from the scene's `parameters.cfg`.
 
 <bf>Make sure to set the camera movement direction for both u and v in `parameters.m`.</bf>
 
@@ -88,4 +82,5 @@ The depth estimation results are output to a 4D MATLAB array in `./results/<time
 - Code fails with error `Index exceeds the number of array elements`: Make sure you are following the correct dimensional
 ordering; for light field images this should be `(y, x, rgb, v, u)` and for depth labels `(y, x, v, u)`.
 - The output has very high error: Make sure you specify the direction in which the camera moves in u and v. This can be done by setting the boolean variables `uCamMovingRight` and `vCamMovingRight` in `parameters.m`. The camera movement direction determines the occlusion order of EPI lines, and is important for edge detection and depth ordering.
-- The code has been run and tested in MATLAB 2019b. Older version of MATLAB may throw errors on some functions.
+- The code has been run and tested in MATLAB 2019b, and tested again on the HCI training scenes in R2025a. Older version of MATLAB may throw errors on some functions. Results differ slightly between MATLAB releases (built-in image functions change).
+- Reproducing the BMVC 2020 numbers: commit 75e1d62 is the closest released code; in R2025a (with the `planeSweep.m` indexing fix) it gives results close to the published ones, but not identical. The current code is the same pipeline with fixes for non-square light fields and newer MATLAB releases.
